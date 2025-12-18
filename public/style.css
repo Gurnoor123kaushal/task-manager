@@ -1,0 +1,14 @@
+/* public/style.css - minimal */
+body { font-family: Arial, sans-serif; background: #f0f2f5; margin:0; padding:20px; }
+.container { max-width:800px; margin:0 auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+.task-form { display:flex; gap:8px; margin-bottom:16px; align-items:center; }
+.task-form input[type="text"] { flex:1; padding:8px; border-radius:4px; border:1px solid #ccc; }
+.task-form input[type="datetime-local"] { padding:8px; border-radius:4px; border:1px solid #ccc; }
+.task-form button { padding:8px 12px; border:none; background:#0e846e; color:#fff; border-radius:4px; cursor:pointer; }
+.task-list { list-style:none; padding:0; margin:0; }
+.task-item { display:flex; gap:8px; align-items:center; padding:10px; border-bottom:1px solid #eee; }
+.update-form { display:flex; gap:8px; align-items:center; flex:1; }
+.update-form input[type="text"] { border:none; background:transparent; font-size:16px; width:200px; }
+.status.past-due { color:#e74c3c; font-weight:bold; }
+.status.upcoming { color:#27ae60; font-weight:bold; }
+.delete-btn { background:transparent; border:none; color:#e74c3c; cursor:pointer; }

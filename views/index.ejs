@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>Task Manager</h1>
+
+    <form class="task-form" action="/tasks" method="POST" enctype="multipart/form-data">
+      <input type="text" name="title" placeholder="Add new task..." required>
+      <input type="datetime-local" name="deadline">
+      <input type="file" name="taskfile">
+      <button type="submit">Add Task</button>
+    </form>
+
+    <ul class="task-list">
+      <% tasks.forEach(task => { %>
+        <li class="task-item <%= task.completed ? 'completed' : '' %>">
+          <form class="update-form" action="/tasks/<%= task._id %>/update" method="POST">
+            <input type="checkbox" name="completed" <%= task.completed ? 'checked' : '' %> onchange="this.form.submit()">
+            <input type="text" name="title" value="<%= task.title %>" onchange="this.form.submit()">
+            <input type="datetime-local" name="deadline" value="<%= task.deadline ? new Date(task.deadline).toISOString().substring(0,16) : '' %>" onchange="this.form.submit()">
+            <span class="status <%= task.status === 'Overdue' ? 'past-due' : 'upcoming' %>">
+              [<%= task.status %>] <%= task.timeLeft %>
+            </span>
+          </form>
+
+          <% if (task.fileUrl) { %>
+            <div style="margin-left:10px;">
+              <a href="<%= task.fileUrl %>" target="_blank">📎 <%= task.fileName || 'File' %></a>
+            </div>
+          <% } %>
+
+          <form action="/tasks/<%= task._id %>/delete" method="POST">
+            <button class="delete-btn" type="submit">DELETE</button>
+          </form>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+
+  <script src="/socket-client.js"></script>
+</body>
+</html>

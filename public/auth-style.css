@@ -1,0 +1,4 @@
+body { margin: 0; font-family: Arial, sans-serif; background: linear-gradient(120deg,#84fab0,#8fd3f4); height:100vh; display:flex; align-items:center; justify-content:center; }
+.auth-card { background:#fff; padding:30px; border-radius:10px; box-shadow:0 8px 25px rgba(0,0,0,0.1); width:320px; }
+.auth-card input { width:100%; padding:10px; margin-bottom:12px; border:1px solid #ddd; border-radius:6px; }
+.auth-card button { width:100%; padding:10px; border:none; background:#4caf50; color:#fff; border-radius:6px; cursor:pointer; }

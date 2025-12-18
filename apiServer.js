@@ -1,13 +1,15 @@
-// apiServer.js
+process.env.NODE_ENV = process.env.NODE_ENV || 'development';
+
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import session from 'express-session';
-import RedisStore from 'connect-redis';              // <- import the class
+import RedisStore from 'connect-redis';
 import { createClient as createNodeRedisClient } from 'redis';
-import redisClient from './cache/redisClient.js';   // ioredis (used elsewhere)
+
+import redisClient from './cache/redisClient.js'; 
 import logger from './middleware/logger.js';
 import errorHandler from './middleware/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
@@ -21,7 +23,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 async function main() {
-  // connect to MongoDB
+
   try {
     await mongoose.connect(process.env.MONGO_URI);
     console.log('Connected to MongoDB');
@@ -35,23 +37,32 @@ async function main() {
   app.use(express.json());
   app.use(express.static(path.join(__dirname, 'public')));
 
-  // Create a dedicated node-redis client for express-session / connect-redis
-  const nodeRedisClient = createNodeRedisClient({ url: process.env.REDIS_URL });
-  nodeRedisClient.on('error', (err) => console.error('node-redis client error', err));
 
-  try {
-    await nodeRedisClient.connect();
-    console.log('Connected node-redis client for session store');
-  } catch (err) {
-    console.error('Failed to connect node-redis client:', err);
-    process.exit(1);
+  let store;
+
+  if (process.env.NODE_ENV !== 'test') {
+    // Real Redis for normal run
+    const nodeRedisClient = createNodeRedisClient({
+      url: process.env.REDIS_URL
+    });
+
+    nodeRedisClient.on('error', (err) =>
+      console.error('node-redis client error', err)
+    );
+
+    try {
+      await nodeRedisClient.connect();
+      console.log('Connected node-redis client for session store');
+    } catch (err) {
+      console.error('Failed to connect node-redis client:', err);
+      process.exit(1);
+    }
+
+    store = new RedisStore({ client: nodeRedisClient });
   }
 
-  // NEW connect-redis v7 usage: RedisStore is a class — instantiate it with `new`
-  const store = new RedisStore({ client: nodeRedisClient });
-
   app.use(session({
-    store,
+    store,                     
     secret: process.env.SESSION_SECRET || 'secret',
     resave: false,
     saveUninitialized: false,
@@ -61,16 +72,21 @@ async function main() {
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
 
-  // routes
   app.use('/', authRoutes);
   app.use('/', taskRoutes);
 
   app.use(errorHandler);
 
-  app.listen(PORT, () => console.log(`API server running at http://localhost:${PORT}`));
+  if (process.env.NODE_ENV !== 'test') {
+    app.listen(PORT, () =>
+      console.log(`API server running at http://localhost:${PORT}`)
+    );
+  }
 }
 
 main().catch(err => {
   console.error('Failed to start server', err);
   process.exit(1);
 });
+
+export default app;

@@ -6,7 +6,12 @@
     "start:api": "node apiServer.js",
     "start:ws": "node websocketServer.js",
     "start:worker": "node worker.js",
-    "start:all": "concurrently \"npm run start:api\" \"npm run start:ws\" \"npm run start:worker\""
+    "start:all": "concurrently \"npm run start:api\" \"npm run start:ws\" \"npm run start:worker\"",
+
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
+    "test:unit": "cross-env NODE_OPTIONS=--experimental-vm-modules jest test/unit",
+    "test:functional": "cross-env NODE_OPTIONS=--experimental-vm-modules jest test/functional",
+    "test:integration": "cross-env NODE_OPTIONS=--experimental-vm-modules jest test/integration"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -23,6 +28,13 @@
     "socket.io": "^4.7.2"
   },
   "devDependencies": {
-    "concurrently": "^8.2.0"
+    "concurrently": "^8.2.0",
+    "cross-env": "^10.1.0",
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^9.3.0",
+    "supertest": "^6.3.4"
+  },
+  "jest": {
+    "testEnvironment": "node"
   }
 }
